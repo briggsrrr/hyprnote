@@ -1,6 +1,16 @@
 import { RiCornerDownLeftLine } from "@remixicon/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Building2, CircleMinus, FileText, Pencil, Plus, SearchIcon, TrashIcon, User, UserPlus } from "lucide-react";
+import {
+  Building2,
+  CircleMinus,
+  FileText,
+  Pencil,
+  Plus,
+  SearchIcon,
+  TrashIcon,
+  User,
+  UserPlus,
+} from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 
 import { commands as analyticsCommands } from "@hypr/plugin-analytics";
@@ -9,8 +19,18 @@ import { type Human, type Organization } from "@hypr/plugin-db";
 import { commands as windowsCommands } from "@hypr/plugin-windows";
 import { Button } from "@hypr/ui/components/ui/button";
 import { Input } from "@hypr/ui/components/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@hypr/ui/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@hypr/ui/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@hypr/ui/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@hypr/ui/components/ui/select";
 import { cn } from "@hypr/ui/lib/utils";
 import { getInitials } from "@hypr/utils";
 import { openUrl } from "@tauri-apps/plugin-opener";
@@ -22,15 +42,25 @@ interface ContactViewProps {
   initialOrgId?: string;
 }
 
-export function ContactView({ userId, initialPersonId, initialOrgId }: ContactViewProps) {
+export function ContactView({
+  userId,
+  initialPersonId,
+  initialOrgId,
+}: ContactViewProps) {
   // Simple state initialization - handles both normal and deep-link cases
-  const [selectedOrganization, setSelectedOrganization] = useState<string | null>(initialOrgId || null);
-  const [selectedPerson, setSelectedPerson] = useState<string | null>(initialPersonId || null);
+  const [selectedOrganization, setSelectedOrganization] = useState<
+    string | null
+  >(initialOrgId || null);
+  const [selectedPerson, setSelectedPerson] = useState<string | null>(
+    initialPersonId || null
+  );
 
   const [editingPerson, setEditingPerson] = useState<string | null>(null);
   const [editingOrg, setEditingOrg] = useState<string | null>(null);
   const [showNewOrg, setShowNewOrg] = useState(false);
-  const [sortOption, setSortOption] = useState<"alphabetical" | "oldest" | "newest">("alphabetical");
+  const [sortOption, setSortOption] = useState<
+    "alphabetical" | "oldest" | "newest"
+  >("alphabetical");
   const queryClient = useQueryClient();
 
   // Load organizations once and keep cached (global data)
@@ -73,7 +103,7 @@ export function ContactView({ userId, initialPersonId, initialOrgId }: ContactVi
     }
 
     // Check if user is already in the list
-    const userInList = allPeople.some(person => person.id === userId);
+    const userInList = allPeople.some((person) => person.id === userId);
 
     if (userInList) {
       return allPeople;
@@ -101,18 +131,27 @@ export function ContactView({ userId, initialPersonId, initialOrgId }: ContactVi
       const sessionsWithPerson = [];
       for (const session of sessions) {
         try {
-          const participants = await dbCommands.sessionListParticipants(session.id);
-          if (participants.some(p => p.id === selectedPerson)) {
+          const participants = await dbCommands.sessionListParticipants(
+            session.id
+          );
+          if (participants.some((p) => p.id === selectedPerson)) {
             sessionsWithPerson.push(session);
           }
         } catch (error) {
-          console.error("Error fetching participants for session", session.id, error);
+          console.error(
+            "Error fetching participants for session",
+            session.id,
+            error
+          );
         }
       }
 
       return sessionsWithPerson;
     },
-    enabled: selectedPerson !== null && selectedPerson !== undefined && selectedPerson !== "",
+    enabled:
+      selectedPerson !== null &&
+      selectedPerson !== undefined &&
+      selectedPerson !== "",
     gcTime: 5 * 60 * 1000,
     staleTime: 30 * 1000,
   });
@@ -122,9 +161,13 @@ export function ContactView({ userId, initialPersonId, initialOrgId }: ContactVi
   };
 
   const displayPeople = React.useMemo(() => {
-    let filtered = (selectedOrganization
-      ? allPeopleWithUser.filter(person => person.organization_id === selectedOrganization)
-      : allPeopleWithUser).filter(person => person.id === userId || isValidName(person.full_name));
+    let filtered = (
+      selectedOrganization
+        ? allPeopleWithUser.filter(
+            (person) => person.organization_id === selectedOrganization
+          )
+        : allPeopleWithUser
+    ).filter((person) => person.id === userId || isValidName(person.full_name));
 
     if (sortOption === "alphabetical") {
       filtered = [...filtered].sort((a, b) => {
@@ -139,16 +182,22 @@ export function ContactView({ userId, initialPersonId, initialOrgId }: ContactVi
     return filtered;
   }, [selectedOrganization, allPeopleWithUser, userId, sortOption]);
 
-  const selectedPersonData = displayPeople.find(p => p.id === selectedPerson);
+  const selectedPersonData = displayPeople.find((p) => p.id === selectedPerson);
 
   const handleSessionClick = (sessionId: string) => {
-    const path = { to: "/app/note/$id", params: { id: sessionId } } as const satisfies LinkProps;
+    const path = {
+      to: "/app/note/$id",
+      params: { id: sessionId },
+    } as const satisfies LinkProps;
 
     windowsCommands.windowShow({ type: "main" }).then(() => {
-      windowsCommands.windowEmitNavigate({ type: "main" }, {
-        path: path.to.replace("$id", path.params.id),
-        search: null,
-      });
+      windowsCommands.windowEmitNavigate(
+        { type: "main" },
+        {
+          path: path.to.replace("$id", path.params.id),
+          search: null,
+        }
+      );
     });
   };
 
@@ -174,7 +223,7 @@ export function ContactView({ userId, initialPersonId, initialOrgId }: ContactVi
 
   const handleDeletePerson = async (personId: string) => {
     const userConfirmed = await confirm(
-      "Are you sure you want to delete this contact? This action cannot be undone.",
+      "Are you sure you want to delete this contact? This action cannot be undone."
     );
     if (userConfirmed) {
       deletePersonMutation.mutate(personId);
@@ -185,7 +234,9 @@ export function ContactView({ userId, initialPersonId, initialOrgId }: ContactVi
     <div className="flex h-full">
       <div className="w-[200px] border-r border-neutral-200 flex flex-col">
         <div className="px-3 py-2 border-b border-neutral-200 flex items-center justify-between h-12">
-          <h3 className="text-xs font-medium text-neutral-600">Organizations</h3>
+          <h3 className="text-xs font-medium text-neutral-600">
+            Organizations
+          </h3>
           <button
             onClick={() => setShowNewOrg(true)}
             className="p-0.5 rounded hover:bg-neutral-100 transition-colors"
@@ -199,7 +250,7 @@ export function ContactView({ userId, initialPersonId, initialOrgId }: ContactVi
               onClick={() => setSelectedOrganization(null)}
               className={cn(
                 "w-full text-left px-3 py-2 rounded-md text-sm flex items-center gap-2 hover:bg-neutral-100 transition-colors",
-                !selectedOrganization && "bg-neutral-100",
+                !selectedOrganization && "bg-neutral-100"
               )}
             >
               <User className="h-4 w-4 text-neutral-500" />
@@ -214,43 +265,41 @@ export function ContactView({ userId, initialPersonId, initialOrgId }: ContactVi
                 onCancel={() => setShowNewOrg(false)}
               />
             )}
-            {organizations.map((org) => (
-              editingOrg === org.id
-                ? (
-                  <EditOrganizationForm
-                    key={org.id}
-                    organization={org}
-                    onSave={() => setEditingOrg(null)}
-                    onCancel={() => setEditingOrg(null)}
-                  />
-                )
-                : (
-                  <div
-                    key={org.id}
-                    className={cn(
-                      "group relative rounded-md transition-colors",
-                      selectedOrganization === org.id && "bg-neutral-100",
-                    )}
+            {organizations.map((org) =>
+              editingOrg === org.id ? (
+                <EditOrganizationForm
+                  key={org.id}
+                  organization={org}
+                  onSave={() => setEditingOrg(null)}
+                  onCancel={() => setEditingOrg(null)}
+                />
+              ) : (
+                <div
+                  key={org.id}
+                  className={cn(
+                    "group relative rounded-md transition-colors",
+                    selectedOrganization === org.id && "bg-neutral-100"
+                  )}
+                >
+                  <button
+                    onClick={() => setSelectedOrganization(org.id)}
+                    className="w-full text-left px-3 py-2 text-sm flex items-center gap-2 hover:bg-neutral-100 transition-colors rounded-md"
                   >
-                    <button
-                      onClick={() => setSelectedOrganization(org.id)}
-                      className="w-full text-left px-3 py-2 text-sm flex items-center gap-2 hover:bg-neutral-100 transition-colors rounded-md"
-                    >
-                      <Building2 className="h-4 w-4 text-neutral-500" />
-                      {org.name}
-                    </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleEditOrganization(org.id);
-                      }}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-neutral-200 transition-all"
-                    >
-                      <Pencil className="h-3 w-3 text-neutral-500" />
-                    </button>
-                  </div>
-                )
-            ))}
+                    <Building2 className="h-4 w-4 text-neutral-500" />
+                    {org.name}
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleEditOrganization(org.id);
+                    }}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-neutral-200 transition-all"
+                  >
+                    <Pencil className="h-3 w-3 text-neutral-500" />
+                  </button>
+                </div>
+              )
+            )}
           </div>
         </div>
       </div>
@@ -261,7 +310,9 @@ export function ContactView({ userId, initialPersonId, initialOrgId }: ContactVi
           <div className="flex items-center gap-1">
             <Select
               value={sortOption}
-              onValueChange={(value: "alphabetical" | "oldest" | "newest") => setSortOption(value)}
+              onValueChange={(value: "alphabetical" | "oldest" | "newest") =>
+                setSortOption(value)
+              }
             >
               <SelectTrigger className="w-[90px] h-6 text-xs border-0 bg-transparent hover:bg-neutral-100 focus:ring-0 focus:ring-offset-0">
                 <SelectValue />
@@ -281,20 +332,24 @@ export function ContactView({ userId, initialPersonId, initialOrgId }: ContactVi
             <button
               onClick={() => {
                 const newPersonId = crypto.randomUUID();
-                dbCommands.upsertHuman({
-                  id: newPersonId,
-                  organization_id: selectedOrganization,
-                  is_user: false,
-                  full_name: "New Contact",
-                  email: null,
-                  job_title: null,
-                  linkedin_username: null,
-                }).then(() => {
-                  queryClient.invalidateQueries({ queryKey: ["all-people"] });
-                  queryClient.invalidateQueries({ queryKey: ["user-profile"] });
-                  setSelectedPerson(newPersonId);
-                  setEditingPerson(newPersonId);
-                });
+                dbCommands
+                  .upsertHuman({
+                    id: newPersonId,
+                    organization_id: selectedOrganization,
+                    is_user: false,
+                    full_name: "New Contact",
+                    email: null,
+                    job_title: null,
+                    linkedin_username: null,
+                  })
+                  .then(() => {
+                    queryClient.invalidateQueries({ queryKey: ["all-people"] });
+                    queryClient.invalidateQueries({
+                      queryKey: ["user-profile"],
+                    });
+                    setSelectedPerson(newPersonId);
+                    setEditingPerson(newPersonId);
+                  });
               }}
               className="p-0.5 rounded hover:bg-neutral-100 transition-colors"
             >
@@ -310,7 +365,7 @@ export function ContactView({ userId, initialPersonId, initialOrgId }: ContactVi
                 onClick={() => setSelectedPerson(person.id)}
                 className={cn(
                   "w-full text-left px-3 py-2 rounded-md text-sm hover:bg-neutral-100 transition-colors flex items-center gap-2",
-                  selectedPerson === person.id && "bg-neutral-100",
+                  selectedPerson === person.id && "bg-neutral-100"
                 )}
               >
                 <div className="flex-shrink-0 w-8 h-8 rounded-full bg-neutral-200 flex items-center justify-center">
@@ -322,11 +377,15 @@ export function ContactView({ userId, initialPersonId, initialOrgId }: ContactVi
                   <div className="font-medium truncate flex items-center gap-1">
                     {person.full_name || person.email || "Unnamed"}
                     {person.id === userId && (
-                      <span className="text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full">You</span>
+                      <span className="text-xs bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full">
+                        You
+                      </span>
                     )}
                   </div>
                   {person.email && person.full_name && (
-                    <div className="text-xs text-neutral-500 truncate">{person.email}</div>
+                    <div className="text-xs text-neutral-500 truncate">
+                      {person.email}
+                    </div>
                   )}
                 </div>
               </button>
@@ -336,144 +395,162 @@ export function ContactView({ userId, initialPersonId, initialOrgId }: ContactVi
       </div>
 
       <div className="flex-1 flex flex-col">
-        {selectedPersonData
-          ? (
-            editingPerson === selectedPersonData.id
-              ? (
-                <EditPersonForm
-                  person={selectedPersonData}
-                  organizations={organizations}
-                  onSave={() => setEditingPerson(null)}
-                  onCancel={() => setEditingPerson(null)}
-                />
-              )
-              : (
-                <>
-                  <div className="px-6 py-4 border-b border-neutral-200">
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 rounded-full bg-neutral-200 flex items-center justify-center">
-                        <span className="text-lg font-medium text-neutral-600">
-                          {getInitials(selectedPersonData.full_name || selectedPersonData.email)}
-                        </span>
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-start justify-between">
-                          <div>
-                            <h2 className="text-lg font-semibold flex items-center gap-2">
-                              {selectedPersonData.full_name || "Unnamed Contact"}
-                              {selectedPersonData.id === userId && (
-                                <span className="text-sm bg-blue-100 text-blue-700 px-2 py-1 rounded-full">You</span>
-                              )}
-                            </h2>
-                            {selectedPersonData.job_title && (
-                              <p className="text-sm text-neutral-600">{selectedPersonData.job_title}</p>
-                            )}
-                            {selectedPersonData.email && (
-                              <p className="text-sm text-neutral-500">{selectedPersonData.email}</p>
-                            )}
-                            {selectedPersonData.organization_id && (
-                              <OrganizationInfo organizationId={selectedPersonData.organization_id} />
-                            )}
-                            {!selectedPersonData.is_user && selectedPersonData.email && (
-                              <button
-                                onClick={() => {
-                                  analyticsCommands.event({
-                                    event: "recommend_button_clicked",
-                                    distinct_id: userId,
-                                  });
+        {selectedPersonData ? (
+          editingPerson === selectedPersonData.id ? (
+            <EditPersonForm
+              person={selectedPersonData}
+              organizations={organizations}
+              onSave={() => setEditingPerson(null)}
+              onCancel={() => setEditingPerson(null)}
+            />
+          ) : (
+            <>
+              <div className="px-6 py-4 border-b border-neutral-200">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-full bg-neutral-200 flex items-center justify-center">
+                    <span className="text-lg font-medium text-neutral-600">
+                      {getInitials(
+                        selectedPersonData.full_name || selectedPersonData.email
+                      )}
+                    </span>
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h2 className="text-lg font-semibold flex items-center gap-2">
+                          {selectedPersonData.full_name || "Unnamed Contact"}
+                          {selectedPersonData.id === userId && (
+                            <span className="text-sm bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                              You
+                            </span>
+                          )}
+                        </h2>
+                        {selectedPersonData.job_title && (
+                          <p className="text-sm text-neutral-600">
+                            {selectedPersonData.job_title}
+                          </p>
+                        )}
+                        {selectedPersonData.email && (
+                          <p className="text-sm text-neutral-500">
+                            {selectedPersonData.email}
+                          </p>
+                        )}
+                        {selectedPersonData.organization_id && (
+                          <OrganizationInfo
+                            organizationId={selectedPersonData.organization_id}
+                          />
+                        )}
+                        {!selectedPersonData.is_user &&
+                          selectedPersonData.email && (
+                            <button
+                              onClick={() => {
+                                analyticsCommands.event({
+                                  event: "recommend_button_clicked",
+                                  distinct_id: userId,
+                                });
 
-                                  const subject = encodeURIComponent("I'd like to recommend Hyprnote to you");
-                                  const body = encodeURIComponent(`Hi ${selectedPersonData.full_name || "there"},
+                                const subject = encodeURIComponent(
+                                  "I'd like to recommend Chex to you"
+                                );
+                                const body = encodeURIComponent(`Hi ${
+                                  selectedPersonData.full_name || "there"
+                                },
 
-I wanted to share Hyprnote with you - it's an AI notetaker for private meetings.
+I wanted to share Chex with you - it's an AI notetaker for private meetings.
 
-Hyprnote is super cool because you can transcribe your meetings and summarize them with AI, fully locally (even works offline).
+Chex lets you transcribe your meetings and summarize them with AI, fully locally (even works offline).
 
 It's great to use if your company policy doesn't allow cloud-based AI notetakers like Granola or Otter.
-
-You can check it out at: https://www.hyprnote.com
 
 Let me know what you think!
 
 Best regards`);
 
-                                  const mailtoUrl =
-                                    `mailto:${selectedPersonData.email}?subject=${subject}&body=${body}`;
-                                  openUrl(mailtoUrl);
-                                }}
-                                className="mt-2 inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 hover:underline transition-colors cursor-pointer"
-                              >
-                                <UserPlus className="h-3 w-3" />
-                                Recommend Hyprnote to {selectedPersonData.full_name}
-                              </button>
-                            )}
-                          </div>
-                          <div className="flex gap-2">
-                            <button
-                              onClick={() => handleEditPerson(selectedPersonData.id)}
-                              className="p-2 rounded-md hover:bg-neutral-100 transition-colors"
-                              title="Edit contact"
+                                const mailtoUrl = `mailto:${selectedPersonData.email}?subject=${subject}&body=${body}`;
+                                openUrl(mailtoUrl);
+                              }}
+                              className="mt-2 inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 hover:underline transition-colors cursor-pointer"
                             >
-                              <Pencil className="h-4 w-4 text-neutral-500" />
+                              <UserPlus className="h-3 w-3" />
+                              Recommend Chex to {selectedPersonData.full_name}
                             </button>
-                            {!selectedPersonData.is_user && (
-                              <button
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  handleDeletePerson(selectedPersonData.id);
-                                }}
-                                className="p-2 rounded-md hover:bg-red-50 transition-colors"
-                                disabled={deletePersonMutation.isPending}
-                                title="Delete contact"
-                              >
-                                <TrashIcon className="h-4 w-4 text-red-500 hover:text-red-600" />
-                              </button>
-                            )}
-                          </div>
-                        </div>
+                          )}
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() =>
+                            handleEditPerson(selectedPersonData.id)
+                          }
+                          className="p-2 rounded-md hover:bg-neutral-100 transition-colors"
+                          title="Edit contact"
+                        >
+                          <Pencil className="h-4 w-4 text-neutral-500" />
+                        </button>
+                        {!selectedPersonData.is_user && (
+                          <button
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              handleDeletePerson(selectedPersonData.id);
+                            }}
+                            className="p-2 rounded-md hover:bg-red-50 transition-colors"
+                            disabled={deletePersonMutation.isPending}
+                            title="Delete contact"
+                          >
+                            <TrashIcon className="h-4 w-4 text-red-500 hover:text-red-600" />
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>
+                </div>
+              </div>
 
-                  <div className="flex-1 p-6">
-                    <h3 className="text-sm font-medium text-neutral-600 mb-4 pl-3">Related Notes</h3>
-                    <div className="overflow-y-auto" style={{ maxHeight: "65vh" }}>
-                      <div className="space-y-2">
-                        {personSessions.length > 0
-                          ? (
-                            personSessions.map((session) => (
-                              <button
-                                key={session.id}
-                                onClick={() => handleSessionClick(session.id)}
-                                className="w-full text-left p-3 rounded-md border border-neutral-200 hover:bg-neutral-50 transition-colors"
-                              >
-                                <div className="flex items-center gap-2 mb-1">
-                                  <FileText className="h-4 w-4 text-neutral-500" />
-                                  <span className="font-medium text-sm">
-                                    {session.title || "Untitled Note"}
-                                  </span>
-                                </div>
-                                {session.created_at && (
-                                  <div className="text-xs text-neutral-500">
-                                    {new Date(session.created_at).toLocaleDateString()}
-                                  </div>
-                                )}
-                              </button>
-                            ))
-                          )
-                          : <p className="text-sm text-neutral-500 pl-3">No related notes found</p>}
-                      </div>
-                    </div>
+              <div className="flex-1 p-6">
+                <h3 className="text-sm font-medium text-neutral-600 mb-4 pl-3">
+                  Related Notes
+                </h3>
+                <div className="overflow-y-auto" style={{ maxHeight: "65vh" }}>
+                  <div className="space-y-2">
+                    {personSessions.length > 0 ? (
+                      personSessions.map((session) => (
+                        <button
+                          key={session.id}
+                          onClick={() => handleSessionClick(session.id)}
+                          className="w-full text-left p-3 rounded-md border border-neutral-200 hover:bg-neutral-50 transition-colors"
+                        >
+                          <div className="flex items-center gap-2 mb-1">
+                            <FileText className="h-4 w-4 text-neutral-500" />
+                            <span className="font-medium text-sm">
+                              {session.title || "Untitled Note"}
+                            </span>
+                          </div>
+                          {session.created_at && (
+                            <div className="text-xs text-neutral-500">
+                              {new Date(
+                                session.created_at
+                              ).toLocaleDateString()}
+                            </div>
+                          )}
+                        </button>
+                      ))
+                    ) : (
+                      <p className="text-sm text-neutral-500 pl-3">
+                        No related notes found
+                      </p>
+                    )}
                   </div>
-                </>
-              )
+                </div>
+              </div>
+            </>
           )
-          : (
-            <div className="flex-1 flex items-center justify-center">
-              <p className="text-sm text-neutral-500">Select a person to view details</p>
-            </div>
-          )}
+        ) : (
+          <div className="flex-1 flex items-center justify-center">
+            <p className="text-sm text-neutral-500">
+              Select a person to view details
+            </p>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -490,11 +567,7 @@ function OrganizationInfo({ organizationId }: { organizationId: string }) {
     return null;
   }
 
-  return (
-    <p className="text-sm text-neutral-500">
-      {organization.name}
-    </p>
-  );
+  return <p className="text-sm text-neutral-500">{organization.name}</p>;
 }
 
 function EditPersonForm({
@@ -586,7 +659,9 @@ function EditPersonForm({
             <div className="flex-1">
               <Input
                 value={formData.full_name}
-                onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, full_name: e.target.value })
+                }
                 placeholder="John Doe"
                 className="border-none p-0 h-7 text-base focus-visible:ring-0 focus-visible:ring-offset-0"
               />
@@ -599,7 +674,9 @@ function EditPersonForm({
             <div className="flex-1">
               <Input
                 value={formData.job_title}
-                onChange={(e) => setFormData({ ...formData, job_title: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, job_title: e.target.value })
+                }
                 placeholder="Software Engineer"
                 className="border-none p-0 h-7 text-base focus-visible:ring-0 focus-visible:ring-offset-0"
               />
@@ -612,7 +689,9 @@ function EditPersonForm({
             <div className="flex-1">
               <ContactOrganizationSelector
                 value={formData.organization_id}
-                onChange={(orgId) => setFormData({ ...formData, organization_id: orgId })}
+                onChange={(orgId) =>
+                  setFormData({ ...formData, organization_id: orgId })
+                }
               />
             </div>
           </div>
@@ -624,7 +703,9 @@ function EditPersonForm({
               <Input
                 type="email"
                 value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, email: e.target.value })
+                }
                 placeholder="john@example.com"
                 className="border-none p-0 h-7 text-base focus-visible:ring-0 focus-visible:ring-offset-0"
               />
@@ -637,7 +718,12 @@ function EditPersonForm({
             <div className="flex-1">
               <Input
                 value={formData.linkedin_username}
-                onChange={(e) => setFormData({ ...formData, linkedin_username: e.target.value })}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    linkedin_username: e.target.value,
+                  })
+                }
                 placeholder="https://www.linkedin.com/in/johntopia/"
                 className="border-none p-0 h-7 text-base focus-visible:ring-0 focus-visible:ring-offset-0"
               />
@@ -672,27 +758,30 @@ function ContactOrganizationSelector({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <div className="flex flex-row items-center cursor-pointer">
-          {organization
-            ? (
-              <div className="flex items-center">
-                <span className="text-base">{organization.name}</span>
-                <span className="ml-2 text-gray-400 group">
-                  <CircleMinus
-                    className="size-4 cursor-pointer text-gray-400 hover:text-red-600"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleRemoveOrganization();
-                    }}
-                  />
-                </span>
-              </div>
-            )
-            : <span className="text-gray-500 text-base">Select organization</span>}
+          {organization ? (
+            <div className="flex items-center">
+              <span className="text-base">{organization.name}</span>
+              <span className="ml-2 text-gray-400 group">
+                <CircleMinus
+                  className="size-4 cursor-pointer text-gray-400 hover:text-red-600"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleRemoveOrganization();
+                  }}
+                />
+              </span>
+            </div>
+          ) : (
+            <span className="text-gray-500 text-base">Select organization</span>
+          )}
         </div>
       </PopoverTrigger>
 
       <PopoverContent className="shadow-lg p-3" align="start" side="bottom">
-        <OrganizationControl onChange={onChange} closePopover={() => setOpen(false)} />
+        <OrganizationControl
+          onChange={onChange}
+          closePopover={() => setOpen(false)}
+        />
       </PopoverContent>
     </Popover>
   );
@@ -808,7 +897,9 @@ function OrganizationControl({
                 <button
                   type="button"
                   className="flex items-center px-3 py-2 text-sm text-left hover:bg-gray-100 transition-colors w-full"
-                  onClick={() => addOrganizationMutation.mutate({ name: searchTerm.trim() })}
+                  onClick={() =>
+                    addOrganizationMutation.mutate({ name: searchTerm.trim() })
+                  }
                 >
                   <span className="flex-shrink-0 size-5 flex items-center justify-center mr-2 bg-gray-200 rounded-full">
                     <span className="text-xs">+</span>
@@ -868,7 +959,9 @@ function EditOrganizationForm({
       }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["organizations"] });
-      queryClient.invalidateQueries({ queryKey: ["organization", organization.id] });
+      queryClient.invalidateQueries({
+        queryKey: ["organization", organization.id],
+      });
       onSave();
     },
     onError: () => {

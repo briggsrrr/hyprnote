@@ -1,5 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
-import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  useNavigate,
+  useSearch,
+} from "@tanstack/react-router";
 import { zodValidator } from "@tanstack/zod-adapter";
 import { z } from "zod";
 
@@ -8,7 +12,6 @@ import { type Tab, TABS } from "@/components/settings/components/types";
 import {
   AILLM,
   AISTT,
-  Billing,
   Calendar,
   General,
   HelpSupport,
@@ -24,7 +27,7 @@ import { cn } from "@hypr/ui/lib/utils";
 import { useEffect } from "react";
 
 const schema = z.object({
-  tab: z.enum(TABS.map(t => t.name) as [Tab, ...Tab[]]).default("general"),
+  tab: z.enum(TABS.map((t) => t.name) as [Tab, ...Tab[]]).default("general"),
   // TODO: not ideal. should match deeplink.rs
   baseUrl: z.string().optional(),
   apiKey: z.string().optional(),
@@ -36,7 +39,15 @@ export const Route = createFileRoute(PATH)({
   component: Component,
 });
 
-function TabButton({ tab, isActive, onClick }: { tab: Tab; isActive: boolean; onClick: () => void }) {
+function TabButton({
+  tab,
+  isActive,
+  onClick,
+}: {
+  tab: Tab;
+  isActive: boolean;
+  onClick: () => void;
+}) {
   const { t } = useLingui();
 
   const getTabTitle = (tab: Tab) => {
@@ -57,8 +68,6 @@ function TabButton({ tab, isActive, onClick }: { tab: Tab; isActive: boolean; on
         return t`Sound`;
       case "integrations":
         return t`Integrations`;
-      case "billing":
-        return t`Billing & License`;
       case "mcp":
         return t`MCP`;
       case "help-support":
@@ -73,7 +82,7 @@ function TabButton({ tab, isActive, onClick }: { tab: Tab; isActive: boolean; on
       <button
         className={cn(
           "flex w-full items-center gap-2 rounded-lg p-2 text-sm text-neutral-600 hover:bg-neutral-100",
-          isActive && "bg-neutral-100 font-medium",
+          isActive && "bg-neutral-100 font-medium"
         )}
         onClick={onClick}
       >
@@ -91,9 +100,15 @@ function Component() {
   const { userId } = useHypr();
 
   useEffect(() => {
+    if (search.tab === "billing") {
+      navigate({ to: PATH, search: { ...search, tab: "general" } });
+    }
+  }, [search, navigate]);
+
+  useEffect(() => {
     if (userId) {
       const eventMap = {
-        "general": "show_settings_window_general",
+        general: "show_settings_window_general",
         "ai-llm": "show_settings_window_intelligence",
         "ai-stt": "show_settings_window_transcription",
       };
@@ -130,8 +145,6 @@ function Component() {
         return t`Sound`;
       case "integrations":
         return t`Integrations`;
-      case "billing":
-        return t`Billing & License`;
       case "mcp":
         return t`MCP`;
       case "help-support":
@@ -155,7 +168,10 @@ function Component() {
             <div className="flex h-[calc(100%-2.75rem)] flex-col">
               <div className="flex-1 overflow-y-auto p-2 min-h-0">
                 <div className="space-y-1">
-                  {TABS.filter(tab => tab.name !== "help-support" && tab.name !== "billing").map((tab) => (
+                  {TABS.filter(
+                    (tab) =>
+                      tab.name !== "help-support" && tab.name !== "billing"
+                  ).map((tab) => (
                     <TabButton
                       key={tab.name}
                       tab={tab.name}
@@ -169,11 +185,6 @@ function Component() {
               <div className="flex-shrink-0 p-2 border-t border-neutral-200">
                 <div className="space-y-1">
                   <TabButton
-                    tab="billing"
-                    isActive={search.tab === "billing"}
-                    onClick={() => handleClickTab("billing")}
-                  />
-                  <TabButton
                     tab="help-support"
                     isActive={search.tab === "help-support"}
                     onClick={() => handleClickTab("help-support")}
@@ -186,10 +197,16 @@ function Component() {
           {/* Main Content */}
           <div className="flex-1 flex h-full w-full flex-col overflow-hidden">
             {/* Header */}
-            <header data-tauri-drag-region className="h-11 w-full flex items-center justify-between border-b px-2">
+            <header
+              data-tauri-drag-region
+              className="h-11 w-full flex items-center justify-between border-b px-2"
+            >
               <div className="w-40" data-tauri-drag-region></div>
 
-              <h1 className="text-md font-semibold capitalize" data-tauri-drag-region>
+              <h1
+                className="text-md font-semibold capitalize"
+                data-tauri-drag-region
+              >
                 {getTabTitle(search.tab)}
               </h1>
 
@@ -207,7 +224,6 @@ function Component() {
               {search.tab === "templates" && <TemplatesView />}
               {search.tab === "integrations" && <Integrations />}
               {search.tab === "mcp" && <MCP />}
-              {search.tab === "billing" && <Billing />}
               {search.tab === "help-support" && <HelpSupport />}
             </div>
           </div>

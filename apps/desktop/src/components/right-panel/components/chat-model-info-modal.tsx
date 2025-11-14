@@ -1,15 +1,23 @@
-import { Brain, BrainCircuit, Cpu, HardDrive, X } from "lucide-react";
+import { X } from "lucide-react";
 
 import { commands as windowsCommands } from "@hypr/plugin-windows";
 import { Button } from "@hypr/ui/components/ui/button";
-import { Modal, ModalBody, ModalDescription, ModalTitle } from "@hypr/ui/components/ui/modal";
+import {
+  Modal,
+  ModalBody,
+  ModalDescription,
+  ModalTitle,
+} from "@hypr/ui/components/ui/modal";
 
 interface ChatModelInfoModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-export function ChatModelInfoModal({ isOpen, onClose }: ChatModelInfoModalProps) {
+export function ChatModelInfoModal({
+  isOpen,
+  onClose,
+}: ChatModelInfoModalProps) {
   const handleClose = () => {
     onClose();
   };
@@ -17,10 +25,13 @@ export function ChatModelInfoModal({ isOpen, onClose }: ChatModelInfoModalProps)
   const handleChooseModel = () => {
     windowsCommands.windowShow({ type: "settings" }).then(() => {
       setTimeout(() => {
-        windowsCommands.windowEmitNavigate({ type: "settings" }, {
-          path: "/app/settings",
-          search: { tab: "ai-llm" },
-        });
+        windowsCommands.windowEmitNavigate(
+          { type: "settings" },
+          {
+            path: "/app/settings",
+            search: { tab: "ai-llm" },
+          }
+        );
       }, 800);
     });
     handleClose();
@@ -32,7 +43,10 @@ export function ChatModelInfoModal({ isOpen, onClose }: ChatModelInfoModalProps)
 
   return (
     <>
-      <div className="fixed inset-0 z-50 bg-black/25 backdrop-blur-sm" onClick={handleClose} />
+      <div
+        className="fixed inset-0 z-50 bg-black/25 backdrop-blur-sm"
+        onClick={handleClose}
+      />
 
       <Modal
         open={isOpen}
@@ -54,7 +68,7 @@ export function ChatModelInfoModal({ isOpen, onClose }: ChatModelInfoModalProps)
           <ModalBody className="p-6">
             <div className="mb-4 text-center">
               <ModalTitle className="text-xl font-semibold text-foreground">
-                Which model should I use for Chat?
+                Which model should I use for Chex?
               </ModalTitle>
             </div>
 
@@ -63,14 +77,13 @@ export function ChatModelInfoModal({ isOpen, onClose }: ChatModelInfoModalProps)
                 onClick={handleChooseModel}
                 className="underline hover:text-neutral-800 transition-colors cursor-pointer"
               >
-                Choose
-              </button>{" "}
-              based on your priorities:
+                Chex uses GPT-4.1 by default. Please reach out to Robert Briggs (III) if you believe another model would be better.
+              </button>
             </ModalDescription>
 
-            {/* Model tiers diagram */}
+            {/* Model tiers diagram
             <div className="space-y-3 mb-6">
-              {/* Ultimate */}
+              Ultimate
               <div className="flex items-center gap-3">
                 <BrainCircuit className="h-5 w-5 text-blue-600 flex-shrink-0" />
                 <div className="flex-1">
@@ -80,10 +93,10 @@ export function ChatModelInfoModal({ isOpen, onClose }: ChatModelInfoModalProps)
                   </div>
                   <div className="text-xs text-neutral-400 mt-0.5">Optimized, tool calling, MCP, web search, etc</div>
                 </div>
-              </div>
+              </div> */}
 
-              {/* Advanced */}
-              <div className="flex items-center gap-3">
+            {/* Advanced */}
+            {/* <div className="flex items-center gap-3">
                 <Brain className="h-5 w-5 text-blue-600 flex-shrink-0" />
                 <div className="flex-1">
                   <div className="flex items-baseline gap-2">
@@ -92,10 +105,10 @@ export function ChatModelInfoModal({ isOpen, onClose }: ChatModelInfoModalProps)
                   </div>
                   <div className="text-xs text-neutral-400 mt-0.5">Tool calling, MCP</div>
                 </div>
-              </div>
+              </div> */}
 
-              {/* Standard */}
-              <div className="flex items-center gap-3">
+            {/* Standard */}
+            {/* <div className="flex items-center gap-3">
                 <Cpu className="h-5 w-5 text-blue-600 flex-shrink-0" />
                 <div className="flex-1">
                   <div className="flex items-baseline gap-2">
@@ -103,19 +116,20 @@ export function ChatModelInfoModal({ isOpen, onClose }: ChatModelInfoModalProps)
                     <span className="text-xs text-neutral-900 font-medium">Other custom endpoint cloud models</span>
                   </div>
                 </div>
-              </div>
+              </div> */}
 
-              {/* Baseline */}
-              <div className="flex items-center gap-3">
-                <HardDrive className="h-5 w-5 text-blue-600 flex-shrink-0" />
-                <div className="flex-1">
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-semibold text-base">Basic</span>
-                    <span className="text-xs text-neutral-900 font-medium">Local models</span>
-                  </div>
+            {/* Baseline */}
+            {/* <div className="flex items-center gap-3">
+              <HardDrive className="h-5 w-5 text-blue-600 flex-shrink-0" />
+              <div className="flex-1">
+                <div className="flex items-baseline gap-2">
+                  <span className="font-semibold text-base">Basic</span>
+                  <span className="text-xs text-neutral-900 font-medium">
+                    Local models
+                  </span>
                 </div>
               </div>
-            </div>
+            </div> */}
 
             {/* Close button */}
             <div className="flex justify-center">

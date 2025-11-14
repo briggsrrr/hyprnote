@@ -14,17 +14,7 @@ pub async fn main() {
     tauri::async_runtime::set(tokio::runtime::Handle::current());
 
     let sentry_client = sentry::init((
-        {
-            #[cfg(not(debug_assertions))]
-            {
-                env!("SENTRY_DSN")
-            }
-
-            #[cfg(debug_assertions)]
-            {
-                option_env!("SENTRY_DSN").unwrap_or_default()
-            }
-        },
+        option_env!("SENTRY_DSN").unwrap_or_default(),
         sentry::ClientOptions {
             release: sentry::release_name!(),
             traces_sample_rate: 1.0,
@@ -92,23 +82,13 @@ pub async fn main() {
 
     {
         // These are not secrets. In prod, we set different values in the environment. (See .github/workflows/desktop_cd.yml)
-        let (keygen_account_id, keygen_verify_key) = {
-            #[cfg(not(debug_assertions))]
-            {
-                (env!("KEYGEN_ACCOUNT_ID"), env!("KEYGEN_VERIFY_KEY"))
-            }
-
-            #[cfg(debug_assertions)]
-            {
-                (
-                    option_env!("KEYGEN_ACCOUNT_ID")
-                        .unwrap_or("76dfe152-397c-4689-9c5e-3669cefa34b9"),
-                    option_env!("KEYGEN_VERIFY_KEY").unwrap_or(
-                        "13f18c98b8c1e5539d92df4aad2d51f4d203d5aead296215df7c3d6376b78b13",
-                    ),
-                )
-            }
-        };
+        let (keygen_account_id, keygen_verify_key) = (
+            option_env!("KEYGEN_ACCOUNT_ID")
+                .unwrap_or("76dfe152-397c-4689-9c5e-3669cefa34b9"),
+            option_env!("KEYGEN_VERIFY_KEY").unwrap_or(
+                "13f18c98b8c1e5539d92df4aad2d51f4d203d5aead296215df7c3d6376b78b13",
+            ),
+        );
 
         builder = builder.plugin(
             tauri_plugin_keygen::Builder::new(keygen_account_id, keygen_verify_key).build(),
@@ -193,6 +173,45 @@ pub async fn main() {
             tokio::spawn(async move {
                 if let Err(e) = app_clone.setup_db_for_local().await {
                     tracing::error!("failed_to_setup_db_for_local: {}", e);
+                }
+
+                {
+                    use tauri_plugin_connector::{ConnectorPluginExt, Connection};
+                    use tauri_plugin_connector::StoreKey as ConnectorStoreKey;
+                    use tauri_plugin_local_stt::{LocalSttPluginExt, Provider, SupportedSttModel};
+
+                    let byom_base = option_env!("VITE_BYOM_BASE_URL").unwrap_or("");
+                    if !byom_base.is_empty() {
+                        let byom_key = option_env!("VITE_BYOM_API_KEY").map(|s| s.to_string());
+                        let byom_model = option_env!("VITE_BYOM_MODEL").unwrap_or("azure-gpt-4.1-2025-04-14");
+                        let _ = app_clone.set_custom_llm_connection(Connection {
+                            api_base: byom_base.to_string(),
+                            api_key: byom_key.clone(),
+                        });
+                        let _ = app_clone.set_custom_llm_model(byom_model.to_string());
+                        let _ = app_clone.set_custom_llm_enabled(true);
+                        let _ = app_clone.set_hyprcloud_enabled(false);
+                        {
+                            let store = app_clone.connector_store();
+                            let _ = store.set(ConnectorStoreKey::ProviderSource, "others".to_string());
+                            let _ = store.set(ConnectorStoreKey::OthersApiBase, byom_base.to_string());
+                            let _ = store.set(ConnectorStoreKey::OthersApiKey, byom_key.clone().unwrap_or_default());
+                            let _ = store.set(ConnectorStoreKey::OthersModel, byom_model.to_string());
+                        }
+                    }
+
+                    let deepgram_key = option_env!("VITE_DEEPGRAM_API_KEY");
+                    if let Some(k) = deepgram_key {
+                        let deepgram_base = option_env!("VITE_DEEPGRAM_BASE_URL").unwrap_or("https://api.deepgram.com");
+                        let _ = app_clone.set_custom_base_url(deepgram_base.to_string());
+                        let _ = app_clone.set_custom_api_key(k.to_string());
+                        let _ = app_clone.set_custom_model(SupportedSttModel::Custom("nova-3".to_string()));
+                        let _ = app_clone.set_provider(Provider::Custom).await;
+                    }
+
+                    if let Ok(store) = app_clone.desktop_store() {
+                        let _ = store.set(StoreKey::OnboardingNeeded, false);
+                    }
                 }
 
                 {

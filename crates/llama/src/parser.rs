@@ -239,9 +239,9 @@ something blabla2
         .trim();
 
         let summary = r###"
-# Hyprnote Overview
+# Chex Overview
 
-Hyprnote is an AI-powered notepad designed for private meetings with complete on-device processing. No data leaves your computer, with optional telemetry.
+Chex is an AI-powered notepad designed for private meetings with complete on-device processing. No data leaves your computer.
 
 # How It Works
 
@@ -261,7 +261,6 @@ Hyprnote is an AI-powered notepad designed for private meetings with complete on
 # Getting Started
 
 *   Documentation available for detailed guidance
-*   Discord community for support and feedback
         "###.trim();
 
         fn build_chunks(text: &str) -> Vec<String> {

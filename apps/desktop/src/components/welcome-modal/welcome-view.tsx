@@ -8,16 +8,15 @@ interface WelcomeViewProps {
   onGetStarted: () => void;
 }
 
-export const WelcomeView: React.FC<WelcomeViewProps> = ({ portReady, onGetStarted }) => {
+export const WelcomeView: React.FC<WelcomeViewProps> = ({
+  portReady,
+  onGetStarted,
+}) => {
   const { t } = useLingui();
 
   return (
     <div className="flex flex-col items-center">
-      <img
-        src="/assets/logo.svg"
-        alt="HYPRNOTE"
-        className="mb-6 w-[300px]"
-      />
+      <img src="/assets/logo.svg" alt="CHEX" className="mb-6 w-[300px]" />
 
       <TextAnimate
         animation="slideUp"

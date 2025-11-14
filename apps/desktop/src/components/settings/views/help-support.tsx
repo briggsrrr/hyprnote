@@ -46,7 +46,7 @@ export default function HelpSupport() {
                   <Trans>Documentation</Trans>
                 </div>
                 <div className="text-sm text-gray-500">
-                  <Trans>Learn how to use Hyprnote</Trans>
+                  <Trans>Learn how to use Chex</Trans>
                 </div>
               </div>
             </div>
@@ -103,7 +103,7 @@ export default function HelpSupport() {
                   <Trans>Logs</Trans>
                 </div>
                 <div className="text-sm text-gray-500">
-                  <Trans>Got an error? Send your logs file to us at founders@hyprnote.com</Trans>
+                  <Trans>Got an error? Send your logs file to us</Trans>
                 </div>
               </div>
             </div>
@@ -112,7 +112,10 @@ export default function HelpSupport() {
           <br />
           {/* User ID */}
           <div className="text-sm text-gray-500">
-            User ID: <span className="font-mono bg-gray-100 px-1 rounded select-text cursor-text">{userId}</span>
+            User ID:{" "}
+            <span className="font-mono bg-gray-100 px-1 rounded select-text cursor-text">
+              {userId}
+            </span>
           </div>
         </div>
       </div>

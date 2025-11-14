@@ -4,7 +4,17 @@ import { join } from "@tauri-apps/api/path";
 import { message } from "@tauri-apps/plugin-dialog";
 import { fetch as tauriFetch } from "@tauri-apps/plugin-http";
 import { openPath, openUrl } from "@tauri-apps/plugin-opener";
-import { BookText, Check, ChevronDown, ChevronUp, Copy, FileText, HelpCircle, Mail, Share } from "lucide-react";
+import {
+  BookText,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  FileText,
+  HelpCircle,
+  Mail,
+  Share,
+} from "lucide-react";
 import { useState } from "react";
 
 import { useHypr } from "@/contexts";
@@ -20,10 +30,24 @@ import {
 } from "@hypr/plugin-obsidian";
 import { html2md } from "@hypr/tiptap/shared";
 import { Button } from "@hypr/ui/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@hypr/ui/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@hypr/ui/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@hypr/ui/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@hypr/ui/components/ui/select";
 import { useSession } from "@hypr/utils/contexts";
-import { exportToPDF, getAvailableThemes, type ThemeName } from "../utils/pdf-export";
+import {
+  exportToPDF,
+  getAvailableThemes,
+  type ThemeName,
+} from "../utils/pdf-export";
 
 export function ShareButton() {
   const param = useParams({ from: "/app/note/$id", shouldThrow: false });
@@ -37,8 +61,10 @@ function ShareButtonInNote() {
 
   const [open, setOpen] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [selectedObsidianFolder, setSelectedObsidianFolder] = useState<string>("default");
-  const [selectedPdfTheme, setSelectedPdfTheme] = useState<ThemeName>("default");
+  const [selectedObsidianFolder, setSelectedObsidianFolder] =
+    useState<string>("default");
+  const [selectedPdfTheme, setSelectedPdfTheme] =
+    useState<ThemeName>("default");
   const [includeTranscript, setIncludeTranscript] = useState(false);
   const [copySuccess, setCopySuccess] = useState(false);
   const hasEnhancedNote = !!session?.enhanced_memo_html;
@@ -101,12 +127,12 @@ function ShareButtonInNote() {
     },
     isObsidianConfigured.data
       ? {
-        id: "obsidian",
-        title: "Obsidian",
-        icon: <BookText size={20} />,
-        description: "Export to Obsidian",
-        docsUrl: "https://docs.hyprnote.com/sharing#obsidian",
-      }
+          id: "obsidian",
+          title: "Obsidian",
+          icon: <BookText size={20} />,
+          description: "Export to Obsidian",
+          docsUrl: "https://docs.hyprnote.com/sharing#obsidian",
+        }
       : null,
   ].filter(Boolean) as ExportCard[];
 
@@ -114,21 +140,23 @@ function ShareButtonInNote() {
     setExpandedId(expandedId === id ? null : id);
 
     if (id === "obsidian" && expandedId !== id && isObsidianConfigured.data) {
-      Promise.all([
-        obsidianFolders.refetch(),
-        sessionTags.refetch(),
-      ]).then(([foldersResult, tagsResult]) => {
-        const freshFolders = foldersResult.data;
-        const freshTags = tagsResult.data;
+      Promise.all([obsidianFolders.refetch(), sessionTags.refetch()])
+        .then(([foldersResult, tagsResult]) => {
+          const freshFolders = foldersResult.data;
+          const freshTags = tagsResult.data;
 
-        if (freshFolders && freshFolders.length > 0) {
-          const defaultFolder = getDefaultSelectedFolder(freshFolders, freshTags ?? []);
-          setSelectedObsidianFolder(defaultFolder);
-        }
-      }).catch((error) => {
-        console.error("Error fetching Obsidian data:", error);
-        setSelectedObsidianFolder("default");
-      });
+          if (freshFolders && freshFolders.length > 0) {
+            const defaultFolder = getDefaultSelectedFolder(
+              freshFolders,
+              freshTags ?? []
+            );
+            setSelectedObsidianFolder(defaultFolder);
+          }
+        })
+        .catch((error) => {
+          console.error("Error fetching Obsidian data:", error);
+          setSelectedObsidianFolder("default");
+        });
     }
   };
 
@@ -155,7 +183,13 @@ function ShareButtonInNote() {
   };
 
   const exportMutation = useMutation({
-    mutationFn: async ({ session, optionId }: { session: Session; optionId: string }) => {
+    mutationFn: async ({
+      session,
+      optionId,
+    }: {
+      session: Session;
+      optionId: string;
+    }) => {
       const start = performance.now();
       let result: ExportResult | null = null;
 
@@ -166,10 +200,15 @@ function ShareButtonInNote() {
       } else if (optionId === "email") {
         try {
           // fetch participants directly, bypassing cache
-          const freshParticipants = await dbCommands.sessionListParticipants(param.id);
+          const freshParticipants = await dbCommands.sessionListParticipants(
+            param.id
+          );
           result = await exportHandlers.email(session, freshParticipants);
         } catch (participantError) {
-          console.warn("Failed to fetch participants, sending email without them:", participantError);
+          console.warn(
+            "Failed to fetch participants, sending email without them:",
+            participantError
+          );
           result = await exportHandlers.email(session, undefined);
         }
       } else if (optionId === "obsidian") {
@@ -194,7 +233,7 @@ function ShareButtonInNote() {
           selectedObsidianFolder,
           sessionTagsData,
           sessionParticipantsData,
-          includeTranscript,
+          includeTranscript
         );
       }
 
@@ -260,7 +299,9 @@ function ShareButtonInNote() {
       >
         <div className="space-y-3">
           <div>
-            <h3 className="text-sm font-medium text-gray-900">Share Enhanced Note</h3>
+            <h3 className="text-sm font-medium text-gray-900">
+              Share Enhanced Note
+            </h3>
             <p className="text-xs text-gray-500">
               <button
                 onClick={() => openUrl("https://hyprnote.canny.io")}
@@ -273,27 +314,44 @@ function ShareButtonInNote() {
           <div className="space-y-2">
             {/* Direct action buttons */}
             {directActions.map((action) => {
-              const isLoading = exportMutation.isPending && exportMutation.variables?.optionId === action.id;
+              const isLoading =
+                exportMutation.isPending &&
+                exportMutation.variables?.optionId === action.id;
               const isSuccess = action.id === "copy" && copySuccess;
 
               return (
-                <div key={action.id} className="border border-gray-200 rounded-lg overflow-hidden bg-white">
+                <div
+                  key={action.id}
+                  className="border border-gray-200 rounded-lg overflow-hidden bg-white"
+                >
                   <button
                     onClick={() => handleExport(action.id)}
                     disabled={exportMutation.isPending}
                     className="w-full flex items-center justify-between p-3 bg-white hover:bg-gray-50 transition-colors disabled:opacity-50"
                   >
                     <div className="flex items-center space-x-3">
-                      <div className={`text-gray-700 transition-colors ${isSuccess ? "text-green-600" : ""}`}>
+                      <div
+                        className={`text-gray-700 transition-colors ${
+                          isSuccess ? "text-green-600" : ""
+                        }`}
+                      >
                         {isSuccess ? <Check size={20} /> : action.icon}
                       </div>
                       <div className="text-left">
-                        <span className="font-medium text-sm block">{action.title}</span>
-                        <span className="text-xs text-gray-600">{action.description}</span>
+                        <span className="font-medium text-sm block">
+                          {action.title}
+                        </span>
+                        <span className="text-xs text-gray-600">
+                          {action.description}
+                        </span>
                       </div>
                     </div>
-                    {isLoading && <span className="text-xs text-gray-500">Copying...</span>}
-                    {isSuccess && <span className="text-xs text-green-600">Copied!</span>}
+                    {isLoading && (
+                      <span className="text-xs text-gray-500">Copying...</span>
+                    )}
+                    {isSuccess && (
+                      <span className="text-xs text-green-600">Copied!</span>
+                    )}
                   </button>
                 </div>
               );
@@ -304,7 +362,10 @@ function ShareButtonInNote() {
               const expanded = expandedId === option.id;
 
               return (
-                <div key={option.id} className="border border-gray-200 rounded-lg overflow-hidden bg-white">
+                <div
+                  key={option.id}
+                  className="border border-gray-200 rounded-lg overflow-hidden bg-white"
+                >
                   <div
                     className={`flex items-center justify-between p-3 cursor-pointer transition-colors ${
                       expanded ? "bg-white" : "bg-white hover:bg-gray-50"
@@ -313,16 +374,24 @@ function ShareButtonInNote() {
                   >
                     <div className="flex items-center space-x-3">
                       <div className="text-gray-700">{option.icon}</div>
-                      <span className="font-medium text-sm">{option.title}</span>
+                      <span className="font-medium text-sm">
+                        {option.title}
+                      </span>
                     </div>
                     <button className="text-gray-500">
-                      {expanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                      {expanded ? (
+                        <ChevronUp size={16} />
+                      ) : (
+                        <ChevronDown size={16} />
+                      )}
                     </button>
                   </div>
                   {expanded && (
                     <div className="px-3 pb-3 pt-2 border-t border-gray-100 bg-white">
                       <div className="flex items-center gap-1 mb-3">
-                        <p className="text-xs text-gray-600">{option.description}</p>
+                        <p className="text-xs text-gray-600">
+                          {option.description}
+                        </p>
                         <button
                           onClick={() => openUrl(option.docsUrl)}
                           className="text-gray-400 hover:text-gray-600 transition-colors"
@@ -339,15 +408,22 @@ function ShareButtonInNote() {
                           </label>
                           <Select
                             value={selectedPdfTheme}
-                            onValueChange={(value) => setSelectedPdfTheme(value as ThemeName)}
+                            onValueChange={(value) =>
+                              setSelectedPdfTheme(value as ThemeName)
+                            }
                           >
                             <SelectTrigger className="w-full h-8 text-xs">
                               <SelectValue placeholder="Select theme" />
                             </SelectTrigger>
                             <SelectContent className="max-h-48 overflow-y-auto">
                               {getAvailableThemes().map((theme: ThemeName) => (
-                                <SelectItem key={theme} value={theme} className="text-xs">
-                                  {theme.charAt(0).toUpperCase() + theme.slice(1)}
+                                <SelectItem
+                                  key={theme}
+                                  value={theme}
+                                  className="text-xs"
+                                >
+                                  {theme.charAt(0).toUpperCase() +
+                                    theme.slice(1)}
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -361,17 +437,27 @@ function ShareButtonInNote() {
                             <label className="block text-xs font-medium text-gray-700 mb-1">
                               Target Folder
                             </label>
-                            <Select value={selectedObsidianFolder} onValueChange={setSelectedObsidianFolder}>
+                            <Select
+                              value={selectedObsidianFolder}
+                              onValueChange={setSelectedObsidianFolder}
+                            >
                               <SelectTrigger className="w-full h-8 text-xs">
                                 <SelectValue placeholder="Select folder" />
                               </SelectTrigger>
                               <SelectContent>
                                 {obsidianFolders.data?.map((folder) => (
-                                  <SelectItem key={folder.value} value={folder.value} className="text-xs">
+                                  <SelectItem
+                                    key={folder.value}
+                                    value={folder.value}
+                                    className="text-xs"
+                                  >
                                     {folder.label}
                                   </SelectItem>
                                 )) || (
-                                  <SelectItem value="default" className="text-xs">
+                                  <SelectItem
+                                    value="default"
+                                    className="text-xs"
+                                  >
                                     Default (Root)
                                   </SelectItem>
                                 )}
@@ -384,10 +470,14 @@ function ShareButtonInNote() {
                               <input
                                 type="checkbox"
                                 checked={includeTranscript}
-                                onChange={(e) => setIncludeTranscript(e.target.checked)}
+                                onChange={(e) =>
+                                  setIncludeTranscript(e.target.checked)
+                                }
                                 className="rounded border-gray-300 text-gray-800 focus:ring-gray-500 focus:ring-1"
                               />
-                              <span className="text-gray-700">Include transcript</span>
+                              <span className="text-gray-700">
+                                Include transcript
+                              </span>
                             </label>
                           </div>
                         </>
@@ -464,17 +554,25 @@ const exportHandlers = {
     }
   },
 
-  pdf: async (session: Session, theme: ThemeName = "default"): Promise<ExportResult> => {
+  pdf: async (
+    session: Session,
+    theme: ThemeName = "default"
+  ): Promise<ExportResult> => {
     const path = await exportToPDF(session, theme);
     if (path) {
-      await message(`Meeting summary saved to your 'Downloads' folder ("${path}")`);
+      await message(
+        `Meeting summary saved to your 'Downloads' folder ("${path}")`
+      );
     }
     return { type: "pdf", path };
   },
 
   email: async (
     session: Session,
-    sessionParticipants?: Array<{ full_name: string | null; email: string | null }>,
+    sessionParticipants?: Array<{
+      full_name: string | null;
+      email: string | null;
+    }>
   ): Promise<ExportResult> => {
     let bodyContent = "Here is the meeting summary: \n\n";
 
@@ -488,8 +586,8 @@ const exportHandlers = {
 
     if (sessionParticipants && sessionParticipants.length > 0) {
       const participantNames = sessionParticipants
-        .filter(p => p.full_name)
-        .map(p => p.full_name)
+        .filter((p) => p.full_name)
+        .map((p) => p.full_name)
         .join(", ");
 
       if (participantNames) {
@@ -497,17 +595,20 @@ const exportHandlers = {
       }
     }
 
-    bodyContent += "\n\nSent with Hyprnote (www.hyprnote.com)\n\n";
+    bodyContent += "\n\nSent with Chex\n\n";
 
-    const participantEmails = sessionParticipants
-      ?.filter(participant => participant.email && participant.email.trim())
-      ?.map(participant => participant.email!)
-      ?.join(",") || "";
+    const participantEmails =
+      sessionParticipants
+        ?.filter((participant) => participant.email && participant.email.trim())
+        ?.map((participant) => participant.email!)
+        ?.join(",") || "";
 
     const subject = encodeURIComponent(session.title);
     const body = encodeURIComponent(bodyContent);
 
-    const to = participantEmails ? `&to=${encodeURIComponent(participantEmails)}` : "";
+    const to = participantEmails
+      ? `&to=${encodeURIComponent(participantEmails)}`
+      : "";
 
     const url = `mailto:?subject=${subject}&body=${body}${to}`;
     return { type: "email", url };
@@ -518,7 +619,7 @@ const exportHandlers = {
     selectedFolder: string,
     sessionTags: Tag[] | undefined,
     sessionParticipants: Array<{ full_name: string | null }> | undefined,
-    includeTranscript: boolean = false,
+    includeTranscript: boolean = false
   ): Promise<ExportResult> => {
     const [baseFolder, apiKey, baseUrl] = await Promise.all([
       obsidianCommands.getBaseFolder(),
@@ -532,7 +633,9 @@ const exportHandlers = {
       baseUrl: baseUrl!,
     });
 
-    const filename = `${session.title.replace(/[^a-zA-Z0-9 ]/g, "").replace(/\s+/g, "-")}.md`;
+    const filename = `${session.title
+      .replace(/[^a-zA-Z0-9 ]/g, "")
+      .replace(/\s+/g, "-")}.md`;
 
     let finalPath: string;
     if (selectedFolder === "default") {
@@ -541,13 +644,16 @@ const exportHandlers = {
       finalPath = await join(selectedFolder, filename);
     }
 
-    let convertedMarkdown = session.enhanced_memo_html ? html2md(session.enhanced_memo_html) : "";
+    let convertedMarkdown = session.enhanced_memo_html
+      ? html2md(session.enhanced_memo_html)
+      : "";
 
     // Add transcript if requested
     if (includeTranscript && session.words && session.words.length > 0) {
       const transcriptText = convertWordsToTranscript(session.words);
       if (transcriptText) {
-        convertedMarkdown += "\n\n---\n\n## Full Transcript\n\n" + transcriptText;
+        convertedMarkdown +=
+          "\n\n---\n\n## Full Transcript\n\n" + transcriptText;
       }
     }
 
@@ -563,18 +669,29 @@ const exportHandlers = {
 
     // Update frontmatter
     const targets = [
-      { target: "date", value: session?.created_at ?? new Date().toISOString() },
+      {
+        target: "date",
+        value: session?.created_at ?? new Date().toISOString(),
+      },
       ...(sessionTags && sessionTags.length > 0
-        ? [{
-          target: "tags",
-          value: sessionTags.map(tag => tag.name),
-        }]
+        ? [
+            {
+              target: "tags",
+              value: sessionTags.map((tag) => tag.name),
+            },
+          ]
         : []),
-      ...(sessionParticipants && sessionParticipants.filter(participant => participant.full_name).length > 0
-        ? [{
-          target: "attendees",
-          value: sessionParticipants.map(participant => participant.full_name).filter(Boolean),
-        }]
+      ...(sessionParticipants &&
+      sessionParticipants.filter((participant) => participant.full_name)
+        .length > 0
+        ? [
+            {
+              target: "attendees",
+              value: sessionParticipants
+                .map((participant) => participant.full_name)
+                .filter(Boolean),
+            },
+          ]
         : []),
     ];
 
@@ -583,9 +700,9 @@ const exportHandlers = {
         client,
         path: { filename: finalPath },
         headers: {
-          "Operation": "replace",
+          Operation: "replace",
           "Target-Type": "frontmatter",
-          "Target": target,
+          Target: target,
           "Create-Target-If-Missing": "true",
         },
         body: value as any,
@@ -597,7 +714,10 @@ const exportHandlers = {
   },
 };
 
-function getDefaultSelectedFolder(folders: ObsidianFolder[], sessionTags: Tag[]): string {
+function getDefaultSelectedFolder(
+  folders: ObsidianFolder[],
+  sessionTags: Tag[]
+): string {
   if (!sessionTags || sessionTags.length === 0) {
     return "default";
   }
@@ -605,14 +725,18 @@ function getDefaultSelectedFolder(folders: ObsidianFolder[], sessionTags: Tag[])
   const tagNames = sessionTags.map((tag: Tag) => tag.name.toLowerCase());
 
   for (const tagName of tagNames) {
-    const exactMatch = folders.find(folder => folder.value.toLowerCase() === tagName);
+    const exactMatch = folders.find(
+      (folder) => folder.value.toLowerCase() === tagName
+    );
     if (exactMatch) {
       return exactMatch.value;
     }
   }
 
   for (const tagName of tagNames) {
-    const partialMatch = folders.find(folder => folder.value.toLowerCase().includes(tagName));
+    const partialMatch = folders.find((folder) =>
+      folder.value.toLowerCase().includes(tagName)
+    );
     if (partialMatch) {
       return partialMatch.value;
     }
@@ -636,25 +760,26 @@ async function fetchObsidianFolders(): Promise<ObsidianFolder[]> {
 
     const response = await getVault({ client });
 
-    const folders = response.data?.files
-      ?.filter(item => item.endsWith("/"))
-      ?.map(folder => ({
-        value: folder.slice(0, -1),
-        label: folder.slice(0, -1),
-      })) || [];
+    const folders =
+      response.data?.files
+        ?.filter((item) => item.endsWith("/"))
+        ?.map((folder) => ({
+          value: folder.slice(0, -1),
+          label: folder.slice(0, -1),
+        })) || [];
 
-    return [
-      { value: "default", label: "Default (Root)" },
-      ...folders,
-    ];
+    return [{ value: "default", label: "Default (Root)" }, ...folders];
   } catch (error) {
     console.error("Failed to fetch Obsidian folders:", error);
 
-    obsidianCommands.getDeepLinkUrl("").then((url) => {
-      openUrl(url);
-    }).catch((error) => {
-      console.error("Failed to open Obsidian:", error);
-    });
+    obsidianCommands
+      .getDeepLinkUrl("")
+      .then((url) => {
+        openUrl(url);
+      })
+      .catch((error) => {
+        console.error("Failed to open Obsidian:", error);
+      });
 
     return [{ value: "default", label: "Default (Root)" }];
   }
@@ -670,11 +795,14 @@ function convertWordsToTranscript(words: any[]): string {
   let currentText = "";
 
   for (const word of words) {
-    const isSameSpeaker = (!currentSpeaker && !word.speaker)
-      || (currentSpeaker?.type === "unassigned" && word.speaker?.type === "unassigned"
-        && currentSpeaker.value?.index === word.speaker.value?.index)
-      || (currentSpeaker?.type === "assigned" && word.speaker?.type === "assigned"
-        && currentSpeaker.value?.id === word.speaker.value?.id);
+    const isSameSpeaker =
+      (!currentSpeaker && !word.speaker) ||
+      (currentSpeaker?.type === "unassigned" &&
+        word.speaker?.type === "unassigned" &&
+        currentSpeaker.value?.index === word.speaker.value?.index) ||
+      (currentSpeaker?.type === "assigned" &&
+        word.speaker?.type === "assigned" &&
+        currentSpeaker.value?.id === word.speaker.value?.id);
 
     if (!isSameSpeaker) {
       if (currentText.trim()) {
@@ -706,7 +834,10 @@ function getSpeakerLabel(speaker: any): string {
     return speaker.value.label;
   }
 
-  if (speaker.type === "unassigned" && typeof speaker.value?.index === "number") {
+  if (
+    speaker.type === "unassigned" &&
+    typeof speaker.value?.index === "number"
+  ) {
     if (speaker.value.index === 0) {
       return "You";
     }

@@ -14,5 +14,17 @@ fn main() {
         }
     }
 
+    for key in [
+        "VITE_BYOM_BASE_URL",
+        "VITE_BYOM_MODEL",
+        "VITE_BYOM_API_KEY",
+        "VITE_DEEPGRAM_BASE_URL",
+        "VITE_DEEPGRAM_API_KEY",
+    ] {
+        if let Ok(val) = std::env::var(key) {
+            println!("cargo:rustc-env={}={}", key, val);
+        }
+    }
+
     tauri_build::build()
 }

@@ -2,10 +2,20 @@ import { downloadDir } from "@tauri-apps/api/path";
 import { writeFile } from "@tauri-apps/plugin-fs";
 import { jsPDF } from "jspdf";
 
-import { commands as dbCommands, type Event, type Human, type Session } from "@hypr/plugin-db";
+import {
+  commands as dbCommands,
+  type Event,
+  type Human,
+  type Session,
+} from "@hypr/plugin-db";
 import { getPDFTheme, type ThemeName } from "./pdf-themes";
 
-export { getAvailableThemes, getPDFTheme, type PDFTheme, type ThemeName } from "./pdf-themes";
+export {
+  getAvailableThemes,
+  getPDFTheme,
+  type PDFTheme,
+  type ThemeName,
+} from "./pdf-themes";
 
 export type SessionData = Session & {
   participants?: Human[];
@@ -41,7 +51,21 @@ const getOrderedListMarker = (counter: number, level: number): string => {
 
 const toRomanNumeral = (num: number): string => {
   const values = [1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1];
-  const numerals = ["m", "cm", "d", "cd", "c", "xc", "l", "xl", "x", "ix", "v", "iv", "i"];
+  const numerals = [
+    "m",
+    "cm",
+    "d",
+    "cd",
+    "c",
+    "xc",
+    "l",
+    "xl",
+    "x",
+    "ix",
+    "v",
+    "iv",
+    "i",
+  ];
 
   let result = "";
   for (let i = 0; i < values.length; i++) {
@@ -117,7 +141,10 @@ const htmlToStructuredText = (html: string): TextSegment[] => {
     }
   };
 
-  const processListContainer = (listElement: Element, type: "ordered" | "unordered") => {
+  const processListContainer = (
+    listElement: Element,
+    type: "ordered" | "unordered"
+  ) => {
     const level = listStack.length;
 
     const counters = [...(listStack[listStack.length - 1]?.counters || [])];
@@ -156,20 +183,27 @@ const htmlToStructuredText = (html: string): TextSegment[] => {
     const bulletTypes = ["filled-circle", "hollow-circle", "square"] as const;
 
     segments.push({
-      text: type === "ordered"
-        ? `${getOrderedListMarker(counters[level], level)} ${textContent}`
-        : textContent,
+      text:
+        type === "ordered"
+          ? `${getOrderedListMarker(counters[level], level)} ${textContent}`
+          : textContent,
       isListItem: true,
       listType: type,
       listLevel: level,
       listItemNumber: type === "ordered" ? counters[level] : undefined,
-      bulletType: type === "unordered"
-        ? (level <= 2 ? bulletTypes[level] : "square")
-        : undefined,
+      bulletType:
+        type === "unordered"
+          ? level <= 2
+            ? bulletTypes[level]
+            : "square"
+          : undefined,
     });
 
-    Array.from(liElement.children).forEach(child => {
-      if (child.tagName.toLowerCase() === "ul" || child.tagName.toLowerCase() === "ol") {
+    Array.from(liElement.children).forEach((child) => {
+      if (
+        child.tagName.toLowerCase() === "ul" ||
+        child.tagName.toLowerCase() === "ol"
+      ) {
         processNode(child);
       }
     });
@@ -190,8 +224,11 @@ const htmlToStructuredText = (html: string): TextSegment[] => {
     return text.trim();
   };
 
-  const processInlineFormatting = (element: Element, segments: TextSegment[]) => {
-    Array.from(element.childNodes).forEach(child => {
+  const processInlineFormatting = (
+    element: Element,
+    segments: TextSegment[]
+  ) => {
+    Array.from(element.childNodes).forEach((child) => {
       if (child.nodeType === Node.TEXT_NODE) {
         const text = child.textContent || "";
         if (text.trim()) {
@@ -212,7 +249,11 @@ const htmlToStructuredText = (html: string): TextSegment[] => {
   return segments;
 };
 
-const splitTextToLines = (text: string, pdf: jsPDF, maxWidth: number): string[] => {
+const splitTextToLines = (
+  text: string,
+  pdf: jsPDF,
+  maxWidth: number
+): string[] => {
   const words = text.split(" ");
   const lines: string[] = [];
   let currentLine = "";
@@ -236,7 +277,9 @@ const splitTextToLines = (text: string, pdf: jsPDF, maxWidth: number): string[] 
   return lines;
 };
 
-const fetchSessionMetadata = async (sessionId: string): Promise<{ participants: Human[]; event: Event | null }> => {
+const fetchSessionMetadata = async (
+  sessionId: string
+): Promise<{ participants: Human[]; event: Event | null }> => {
   try {
     const [participants, event] = await Promise.all([
       dbCommands.sessionListParticipants(sessionId),
@@ -255,7 +298,7 @@ const drawVectorBullet = (
   x: number,
   y: number,
   size: number = 1.0,
-  color: readonly [number, number, number] = [50, 50, 50], // Accept color parameter
+  color: readonly [number, number, number] = [50, 50, 50] // Accept color parameter
 ) => {
   // Save current state
   const currentFillColor = pdf.getFillColor();
@@ -265,7 +308,7 @@ const drawVectorBullet = (
   pdf.setDrawColor(...color);
   pdf.setLineWidth(0.2);
 
-  const bulletY = y - (size / 2);
+  const bulletY = y - size / 2;
 
   switch (bulletType) {
     case "filled-circle":
@@ -283,7 +326,7 @@ const drawVectorBullet = (
         bulletY - squareSize / 2,
         squareSize,
         squareSize,
-        "F",
+        "F"
       );
       break;
 
@@ -296,7 +339,7 @@ const drawVectorBullet = (
         bulletY + triangleSize / 2, // bottom left
         x + triangleSize / 2,
         bulletY + triangleSize / 2, // bottom right
-        "F",
+        "F"
       );
       break;
   }
@@ -307,7 +350,7 @@ const drawVectorBullet = (
 
 export const exportToPDF = async (
   session: SessionData,
-  themeName: ThemeName = "default",
+  themeName: ThemeName = "default"
 ): Promise<string> => {
   const { participants, event } = await fetchSessionMetadata(session.id);
 
@@ -322,14 +365,14 @@ export const exportToPDF = async (
   const pageWidth = pdf.internal.pageSize.getWidth();
   const pageHeight = pdf.internal.pageSize.getHeight();
   const margin = 20;
-  const maxWidth = pageWidth - (margin * 2);
+  const maxWidth = pageWidth - margin * 2;
   const lineHeight = 5.5;
 
   const applyBackgroundColor = () => {
     if (
-      PDF_STYLES.colors.background[0] !== 255
-      || PDF_STYLES.colors.background[1] !== 255
-      || PDF_STYLES.colors.background[2] !== 255
+      PDF_STYLES.colors.background[0] !== 255 ||
+      PDF_STYLES.colors.background[1] !== 255 ||
+      PDF_STYLES.colors.background[2] !== 255
     ) {
       pdf.setFillColor(...PDF_STYLES.colors.background);
       pdf.rect(0, 0, pageWidth, pageHeight, "F");
@@ -362,7 +405,9 @@ export const exportToPDF = async (
     pdf.setFontSize(10);
     pdf.setFont(PDF_STYLES.font, "normal");
     pdf.setTextColor(...PDF_STYLES.colors.metadata);
-    const createdAt = `Created: ${new Date(session.created_at).toLocaleDateString()}`;
+    const createdAt = `Created: ${new Date(
+      session.created_at
+    ).toLocaleDateString()}`;
     pdf.text(createdAt, margin, yPosition);
     yPosition += lineHeight;
   }
@@ -390,10 +435,17 @@ export const exportToPDF = async (
       yPosition += lineHeight;
 
       const timeText = endDate
-        ? `Time: ${startDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} - ${
-          endDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        }`
-        : `Time: ${startDate.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+        ? `Time: ${startDate.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          })} - ${endDate.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}`
+        : `Time: ${startDate.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}`;
       pdf.text(timeText, margin, yPosition);
       yPosition += lineHeight;
     }
@@ -405,8 +457,8 @@ export const exportToPDF = async (
     pdf.setTextColor(...PDF_STYLES.colors.metadata);
 
     const participantNames = participants
-      .filter(p => p.full_name)
-      .map(p => p.full_name)
+      .filter((p) => p.full_name)
+      .map((p) => p.full_name)
       .join(", ");
 
     if (participantNames) {
@@ -428,8 +480,10 @@ export const exportToPDF = async (
   const madeByWidth = pdf.getTextWidth("Summarized by ");
   pdf.setTextColor(...PDF_STYLES.colors.hyprnoteLink);
 
-  const hyprnoteText = "Hyprnote";
-  pdf.textWithLink(hyprnoteText, margin + madeByWidth, yPosition, { url: "https://www.hyprnote.com" });
+  const hyprnoteText = "Chex";
+  pdf.textWithLink(hyprnoteText, margin + madeByWidth, yPosition, {
+    url: "https://www.hyprnote.com",
+  });
 
   yPosition += lineHeight * 2;
 
@@ -437,7 +491,9 @@ export const exportToPDF = async (
   pdf.line(margin, yPosition, pageWidth - margin, yPosition);
   yPosition += lineHeight;
 
-  const segments = htmlToStructuredText(session?.enhanced_memo_html || "No content available");
+  const segments = htmlToStructuredText(
+    session?.enhanced_memo_html || "No content available"
+  );
 
   for (const segment of segments) {
     if (yPosition > pageHeight - margin) {
@@ -447,7 +503,9 @@ export const exportToPDF = async (
 
     if (segment.isHeader) {
       const headerSizes = { 1: 14, 2: 13, 3: 12 };
-      pdf.setFontSize(headerSizes[segment.isHeader as keyof typeof headerSizes]);
+      pdf.setFontSize(
+        headerSizes[segment.isHeader as keyof typeof headerSizes]
+      );
       pdf.setFont(PDF_STYLES.font, "bold");
       pdf.setTextColor(...PDF_STYLES.colors.headers);
       yPosition += lineHeight;
@@ -463,7 +521,7 @@ export const exportToPDF = async (
     if (segment.isListItem && segment.listLevel !== undefined) {
       const baseIndent = 5;
       const levelIndent = 8;
-      xPosition = margin + baseIndent + (segment.listLevel * levelIndent);
+      xPosition = margin + baseIndent + segment.listLevel * levelIndent;
 
       bulletSpace = segment.listType === "ordered" ? 0 : 6;
     }
@@ -478,10 +536,10 @@ export const exportToPDF = async (
       }
 
       if (
-        segment.isListItem
-        && segment.listType === "unordered"
-        && segment.bulletType
-        && i === 0
+        segment.isListItem &&
+        segment.listType === "unordered" &&
+        segment.bulletType &&
+        i === 0
       ) {
         drawVectorBullet(
           pdf,
@@ -489,7 +547,7 @@ export const exportToPDF = async (
           xPosition + 2,
           yPosition - 1,
           1.0,
-          PDF_STYLES.colors.bullets,
+          PDF_STYLES.colors.bullets
         );
       }
 

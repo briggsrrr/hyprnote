@@ -39,15 +39,13 @@ export default function ChangelogNotification() {
 function showChangelogToast(newVersion: string, previousVersion: string) {
   toast({
     id: "changelog-notification",
-    title: `Welcome to HyprNote ${newVersion}! 🎉`,
+    title: `Welcome to Chex ${newVersion}! 🎉`,
     content: (
       <div className="space-y-2">
         <p className="text-sm text-neutral-600">
           Updated from version {previousVersion}
         </p>
-        <p className="text-sm">
-          Check out what's new in this release!
-        </p>
+        <p className="text-sm">Check out what's new in this release!</p>
       </div>
     ),
     buttons: [

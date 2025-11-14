@@ -16,6 +16,10 @@ members = [
   "owhisper/*",
   "plugins/*",
 ]
+exclude = [
+  "plugins/detect",
+  "plugins/permissions",
+]
 
 [workspace.package]
 rust-version = "1.88.0"
